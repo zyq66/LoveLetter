@@ -1,13 +1,15 @@
 {
   "name": "love-letter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "prebuild:android": "expo prebuild --platform android",
-    "build": "cd android && ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk} ./gradlew assembleRelease"
+    "signing:setup": "bash scripts/setup-android-signing.sh",
+    "build": "bash scripts/build-android-release.sh",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@cloudbase/js-sdk": "^2.27.3",

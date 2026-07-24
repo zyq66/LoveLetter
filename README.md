@@ -13,6 +13,7 @@ npm install
 npm start
 npm run typecheck
 npm run prebuild:android
+npm run signing:setup
 npm run build
 ```
 

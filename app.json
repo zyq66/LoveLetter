@@ -2,7 +2,7 @@
   "expo": {
     "name": "LoveLetter",
     "slug": "LoveApp",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,6 +21,7 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.zyq66.loveletter",
+      "versionCode": 2,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -50,7 +51,8 @@
       ],
       "expo-notifications",
       "@react-native-community/datetimepicker",
-      "./plugins/withBackgroundPhotoSync"
+      "./plugins/withBackgroundPhotoSync",
+      "./plugins/withReleaseSigning"
     ]
   }
 }

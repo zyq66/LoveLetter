@@ -31,7 +31,8 @@ npm install
 npm start                 # Metro 开发服务器
 npm run typecheck         # TypeScript 检查
 npm run prebuild:android  # 生成 Android 原生工程
-npm run build             # 本地构建 Release APK
+npm run signing:setup     # 新电脑首次恢复正式签名
+npm run build             # 使用固定正式签名构建 Release APK
 ```
 
 Release APK 输出位置：

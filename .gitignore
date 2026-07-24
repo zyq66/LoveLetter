@@ -13,6 +13,7 @@ expo-env.d.ts
 .kotlin/
 *.orig.*
 *.jks
+credentials/
 *.p8
 *.p12
 *.key
