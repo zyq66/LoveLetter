@@ -41,6 +41,14 @@ function isLocked(roll: MemoryRoll): boolean {
   return roll.type === 'secret' && !!roll.unlockAt && roll.unlockAt > Date.now();
 }
 
+function PlayBadge() {
+  return (
+    <View style={styles.playBadge}>
+      <Text style={styles.playBadgeText}>▶</Text>
+    </View>
+  );
+}
+
 export function RollsScreen({ navigation }: any) {
   const { userId, coupleId, couple } = useAuth();
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -148,15 +156,18 @@ export function RollsScreen({ navigation }: any) {
           >
             <View style={styles.coverWrap}>
               {card.cover && !card.locked ? (
-                <Image source={{ uri: card.cover.thumbnailUrl }} style={styles.cover} />
+                <>
+                  <Image source={{ uri: card.cover.thumbnailUrl }} style={styles.cover} />
+                  {card.cover.mediaType === 'video' && <PlayBadge />}
+                </>
               ) : (
                 <View style={[styles.cover, styles.emptyCover]}>
                   <Text style={styles.emptyIcon}>{card.locked ? '✦' : '🎞️'}</Text>
-                  <Text style={styles.emptyText}>{card.locked ? '还没到揭晓时间' : '等待第一张照片'}</Text>
+                  <Text style={styles.emptyText}>{card.locked ? '还没到揭晓时间' : '等待第一个瞬间'}</Text>
                 </View>
               )}
               <View style={styles.countBadge}>
-                <Text style={styles.countText}>{card.locked ? '秘密' : `${card.count} 张`}</Text>
+                <Text style={styles.countText}>{card.locked ? '秘密' : `${card.count} 个`}</Text>
               </View>
             </View>
             <Text style={styles.cardTitle} numberOfLines={1}>{card.title}</Text>
@@ -246,6 +257,20 @@ const styles = StyleSheet.create({
   cardRight: { marginLeft: CARD_GAP / 2 },
   coverWrap: { height: 218, borderRadius: 23, overflow: 'hidden', backgroundColor: colors.bgLight },
   cover: { width: '100%', height: '100%' },
+  playBadge: {
+    position: 'absolute',
+    top: 9,
+    left: 9,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.42)',
+  },
+  playBadgeText: { color: colors.white, fontSize: 13, marginLeft: 2 },
   emptyCover: { alignItems: 'center', justifyContent: 'center', padding: 14, backgroundColor: colors.roseDim, borderWidth: 1, borderColor: colors.roseBorder },
   emptyIcon: { fontSize: 30 },
   emptyText: { color: colors.whiteSecondary, fontSize: 10, textAlign: 'center', marginTop: 9 },

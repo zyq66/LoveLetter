@@ -42,7 +42,7 @@ export function RollDetailScreen({ navigation, route }: any) {
 
   function remove(photo: Photo) {
     if (!userId || !coupleId) return;
-    Alert.alert('移出这张照片？', '手机里的原图不会被删除。', [
+    Alert.alert('移出这个瞬间？', '手机里的原文件不会被删除。', [
       { text: '取消', style: 'cancel' },
       {
         text: '移除', style: 'destructive', onPress: async () => {
@@ -73,16 +73,16 @@ export function RollDetailScreen({ navigation, route }: any) {
       </View>
 
       {uploading && (
-        <View style={styles.progress}><Text style={styles.progressText}>正在放入第 {progress.completed + 1} / {progress.total} 张</Text></View>
+        <View style={styles.progress}><Text style={styles.progressText}>正在放入第 {progress.completed + 1} / {progress.total} 个</Text></View>
       )}
 
       {locked ? (
         <View style={styles.locked}>
           <Text style={styles.lockedIcon}>✦</Text>
           <Text style={styles.lockedTitle}>这一卷还没有冲洗</Text>
-          <Text style={styles.lockedText}>你们都可以继续放照片，到了约定的日子再一起打开。</Text>
+          <Text style={styles.lockedText}>你们都可以继续放瞬间，到了约定的日子再一起打开。</Text>
           <Text style={styles.unlockDate}>{new Date(roll!.unlockAt!).toLocaleDateString('zh-CN')} 揭晓</Text>
-          <TouchableOpacity style={styles.lockedAdd} onPress={chooseSource}><Text style={styles.lockedAddText}>悄悄放一张</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.lockedAdd} onPress={chooseSource}><Text style={styles.lockedAddText}>悄悄放一个</Text></TouchableOpacity>
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>

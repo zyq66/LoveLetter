@@ -101,7 +101,7 @@ export async function startPhotoBackgroundSync(parameters: SyncParameters): Prom
   await BackgroundService.start(photoSyncTask, {
     taskName: 'LoveLetterPhotoSync',
     taskTitle: 'LoveLetter 正在守护我们的回忆',
-    taskDesc: '新照片会在这里悄悄提醒你',
+    taskDesc: '新瞬间会在这里悄悄提醒你',
     taskIcon: { name: 'ic_launcher', type: 'mipmap' },
     color: '#ff8fab',
     foregroundServiceType: ['remoteMessaging'],

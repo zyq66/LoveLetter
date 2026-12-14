@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Image, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Photo } from '../services/album';
 import { colors, spacing } from '../theme';
@@ -15,6 +16,30 @@ interface Props {
 
 function formatDate(ms: number): string {
   return new Date(ms).toLocaleDateString('zh-CN');
+}
+
+function VideoPreview({ uri }: { uri: string }) {
+  const player = useVideoPlayer(uri, player => {
+    player.loop = true;
+  });
+
+  return (
+    <VideoView
+      player={player}
+      style={styles.image}
+      contentFit="contain"
+      nativeControls
+      allowsFullscreen
+    />
+  );
+}
+
+function PreviewMedia({ photo }: { photo: Photo }) {
+  if (photo.mediaType === 'video') {
+    return <VideoPreview uri={photo.originalUrl || photo.url} />;
+  }
+
+  return <Image source={{ uri: photo.originalUrl || photo.url }} style={styles.image} resizeMode="contain" />;
 }
 
 export function PhotoPreviewModal({ photo, userId, onClose, onDelete }: Props) {
@@ -34,11 +59,15 @@ export function PhotoPreviewModal({ photo, userId, onClose, onDelete }: Props) {
           ) : <View style={styles.iconBtn} />}
         </View>
 
-        <Pressable style={styles.imageWrap} onPress={onClose}>
-          {photo ? (
-            <Image source={{ uri: photo.originalUrl || photo.url }} style={styles.image} resizeMode="contain" />
-          ) : null}
-        </Pressable>
+        {photo?.mediaType === 'video' ? (
+          <View style={styles.imageWrap}>
+            <PreviewMedia photo={photo} />
+          </View>
+        ) : (
+          <Pressable style={styles.imageWrap} onPress={onClose}>
+            {photo ? <PreviewMedia photo={photo} /> : null}
+          </Pressable>
+        )}
 
         {photo ? (
           <View style={styles.footer}>
@@ -47,6 +76,8 @@ export function PhotoPreviewModal({ photo, userId, onClose, onDelete }: Props) {
               {formatDate(photo.shotAt)}
               {' · '}
               {isOwner ? '我上传' : 'TA上传'}
+              {' · '}
+              {photo.mediaType === 'video' ? '视频' : '照片'}
             </Text>
           </View>
         ) : null}

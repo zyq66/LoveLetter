@@ -23,12 +23,12 @@
       "package": "com.zyq66.loveletter",
       "versionCode": 2,
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "permissions": [
         "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"
       ]
@@ -52,7 +52,8 @@
       "expo-notifications",
       "@react-native-community/datetimepicker",
       "./plugins/withBackgroundPhotoSync",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "expo-video"
     ]
   }
 }

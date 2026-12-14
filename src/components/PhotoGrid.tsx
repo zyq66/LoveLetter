@@ -34,7 +34,7 @@ export function PhotoGrid({ photos, userId, onReact, onOpen, onDelete }: Props) 
   if (photos.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyText}>还没有照片，上传第一张吧 📸</Text>
+        <Text style={styles.emptyText}>还没有瞬间，上传第一个吧</Text>
       </View>
     );
   }
@@ -66,6 +66,11 @@ export function PhotoGrid({ photos, userId, onReact, onOpen, onDelete }: Props) 
               style={[styles.image, { height: h }]}
               resizeMode="cover"
             />
+            {photo.mediaType === 'video' && (
+              <View style={styles.playBadge}>
+                <Text style={styles.playBadgeText}>▶</Text>
+              </View>
+            )}
             {/* 上传者角标 */}
             <View style={[styles.avatarBadge, isMe ? styles.avatarBadgeMe : styles.avatarBadgeThem]}>
               <Text style={styles.avatarBadgeText}>{isMe ? '我' : 'TA'}</Text>
@@ -139,6 +144,21 @@ const styles = StyleSheet.create({
   item: {},
   image: { width: COL_W, borderRadius: 10, backgroundColor: colors.whiteDim },
   caption: { color: colors.whiteSecondary, fontSize: 11, marginTop: 4 },
+
+  playBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.42)',
+  },
+  playBadgeText: { color: colors.white, fontSize: 13, marginLeft: 2 },
 
   avatarBadge: {
     position: 'absolute', bottom: -6, right: -6,

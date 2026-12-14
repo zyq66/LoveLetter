@@ -141,7 +141,7 @@ export function UsScreen() {
         </View>
 
         <View style={styles.stats}>
-          <Stat value={photos.length} label="照片" />
+          <Stat value={photos.length} label="瞬间" />
           <Stat value={rolls} label="胶卷" />
           <Stat value={mine} label="我留下的" />
           <Stat value={legacy || theirs} label={legacy ? '旧时光' : 'TA 留下的'} />
@@ -167,8 +167,8 @@ export function UsScreen() {
         <View style={styles.group}>
           <View style={styles.row}>
             <View style={styles.rowCopy}>
-              <Text style={styles.rowLabel}>新照片即时提醒</Text>
-              <Text style={styles.rowHint}>只提醒对方上传的照片和秘密胶卷</Text>
+              <Text style={styles.rowLabel}>新瞬间即时提醒</Text>
+              <Text style={styles.rowHint}>只提醒对方上传的瞬间和秘密胶卷</Text>
             </View>
             <Switch
               value={notifications}

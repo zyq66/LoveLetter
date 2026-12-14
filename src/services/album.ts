@@ -1,8 +1,11 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as VideoThumbnails from 'expo-video-thumbnails';
 import { db, authReady } from '../config/cloudbase';
 import { deleteFiles, uploadFile } from './storage';
 import { watchCollection } from './realtime';
+
+export type AlbumMediaType = 'image' | 'video';
 
 export interface Photo {
   id: string;
@@ -10,6 +13,7 @@ export interface Photo {
   url: string; // legacy-compatible display URL
   originalUrl: string;
   thumbnailUrl: string;
+  mediaType: AlbumMediaType;
   originalFileId?: string;
   thumbnailFileId?: string;
   caption: string;
@@ -21,6 +25,7 @@ export interface Photo {
   hiddenUntil?: number;
   width?: number;
   height?: number;
+  duration?: number;
   dateKey: string;
   monthDay: string;
   reactions: Record<string, string>;
@@ -62,19 +67,30 @@ export function normalizePhoto(doc: any): Photo {
     url: originalUrl,
     originalUrl,
     thumbnailUrl: doc.thumbnailUrl || originalUrl,
+    mediaType: doc.mediaType === 'video' ? 'video' : 'image',
     caption: doc.caption || '',
     date: shotAt,
     shotAt,
     uploadedAt: Number(doc.uploadedAt || doc.date || shotAt),
     uploadedBy: doc.uploadedBy || '',
     hiddenUntil: Number(doc.hiddenUntil || 0),
+    duration: Number(doc.duration || 0),
     dateKey: doc.dateKey || fallback.dateKey,
     monthDay: doc.monthDay || fallback.monthDay,
     reactions: doc.reactions || {},
   } as Photo;
 }
 
-async function createThumbnail(uri: string): Promise<string> {
+async function createThumbnail(uri: string, mediaType: AlbumMediaType): Promise<string> {
+  if (mediaType === 'video') {
+    try {
+      const result = await VideoThumbnails.getThumbnailAsync(uri, { time: 1000 });
+      return result.uri;
+    } catch {
+      throw new Error('视频封面生成失败，请换一个视频或稍后再试');
+    }
+  }
+
   try {
     const result = await ImageManipulator.manipulateAsync(
       uri,
@@ -87,21 +103,42 @@ async function createThumbnail(uri: string): Promise<string> {
   }
 }
 
+async function createDisplayImage(uri: string): Promise<string> {
+  try {
+    const result = await ImageManipulator.manipulateAsync(
+      uri,
+      [],
+      { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG },
+    );
+    return result.uri;
+  } catch {
+    return uri;
+  }
+}
+
+function extensionFromFileName(fileName: string | null | undefined): string | undefined {
+  const ext = fileName?.split('.').pop();
+  if (!ext || ext === fileName) return undefined;
+  return ext;
+}
+
 export async function uploadPhotoAsset(
   coupleId: string,
   userId: string,
-  asset: Pick<ImagePickerAsset, 'uri' | 'width' | 'height' | 'exif'>,
+  asset: Pick<ImagePickerAsset, 'uri' | 'width' | 'height' | 'exif' | 'type' | 'duration' | 'fileName'>,
   caption = '',
   rollId?: string,
   hiddenUntil?: number,
 ): Promise<void> {
   await authReady;
+  const mediaType: AlbumMediaType = asset.type === 'video' ? 'video' : 'image';
   const shotAt = exifTimestamp(asset.exif as Record<string, unknown> | null | undefined);
   const { dateKey, monthDay } = dateParts(shotAt);
-  const thumbnailUri = await createThumbnail(asset.uri);
+  const originalUri = mediaType === 'image' ? await createDisplayImage(asset.uri) : asset.uri;
+  const thumbnailUri = await createThumbnail(asset.uri, mediaType);
   const [original, thumbnail] = await Promise.all([
-    uploadFile(asset.uri, 'album/originals'),
-    uploadFile(thumbnailUri, 'album/thumbnails'),
+    uploadFile(originalUri, 'album/originals', mediaType === 'image' ? 'jpg' : extensionFromFileName(asset.fileName)),
+    uploadFile(thumbnailUri, 'album/thumbnails', 'jpg'),
   ]);
 
   await db.collection('photos').add({
@@ -111,6 +148,7 @@ export async function uploadPhotoAsset(
     url: original.url,
     originalUrl: original.url,
     thumbnailUrl: thumbnail.url,
+    mediaType,
     originalFileId: original.fileId,
     thumbnailFileId: thumbnail.fileId,
     caption: caption.trim(),
@@ -120,6 +158,7 @@ export async function uploadPhotoAsset(
     uploadedBy: userId,
     width: asset.width || 0,
     height: asset.height || 0,
+    duration: asset.duration || 0,
     dateKey,
     monthDay,
     reactions: {},
@@ -180,8 +219,8 @@ export async function deletePhoto(_coupleId: string, photoId: string, userId?: s
   await authReady;
   const result: any = await db.collection('photos').doc(photoId).get();
   const raw = ((result.data as any[]) ?? [])[0];
-  if (!raw) throw new Error('照片不存在');
-  if (userId && raw.uploadedBy !== userId) throw new Error('只能撤回自己发布的照片');
+  if (!raw) throw new Error('这个瞬间不存在');
+  if (userId && raw.uploadedBy !== userId) throw new Error('只能撤回自己发布的瞬间');
 
   await db.collection('photos').doc(photoId).remove();
   await deleteFiles([raw.originalFileId, raw.thumbnailFileId]);

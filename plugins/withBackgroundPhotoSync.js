@@ -5,9 +5,14 @@ module.exports = function withBackgroundPhotoSync(config) {
     'android.permission.FOREGROUND_SERVICE',
     'android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING',
     'android.permission.POST_NOTIFICATIONS',
+    'android.permission.RECORD_AUDIO',
   ]);
 
   return withAndroidManifest(config, configWithManifest => {
+    const permissions = configWithManifest.modResults.manifest['uses-permission'] || [];
+    const recordAudio = permissions.find(item => item.$?.['android:name'] === 'android.permission.RECORD_AUDIO');
+    if (recordAudio?.$) delete recordAudio.$['tools:node'];
+
     const application = AndroidConfig.Manifest.getMainApplicationOrThrow(configWithManifest.modResults);
     application.service = application.service || [];
     const serviceName = 'com.asterinet.react.bgactions.RNBackgroundActionsTask';

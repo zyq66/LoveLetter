@@ -21,7 +21,7 @@ export function usePhotoPicker(rollId?: string) {
         setProgress({ completed, total });
       });
     } catch (e: any) {
-      Alert.alert('照片没有放进去', e?.message || String(e));
+      Alert.alert('瞬间没有放进去', e?.message || String(e));
     } finally {
       setUploading(false);
     }
@@ -34,7 +34,7 @@ export function usePhotoPicker(rollId?: string) {
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images', 'videos'],
       allowsMultipleSelection: true,
       selectionLimit: 20,
       orderedSelection: true,
@@ -50,14 +50,14 @@ export function usePhotoPicker(rollId?: string) {
       Alert.alert('需要相机权限', '允许使用相机后，才能拍下此刻。');
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({ quality: 1, exif: true });
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images', 'videos'], quality: 1, exif: true });
     if (!result.canceled) await upload(result.assets);
   }
 
   function chooseSource() {
     if (uploading) return;
     Alert.alert('留下此刻', '把今天的一小块放进我们的胶卷。', [
-      { text: '拍一张', onPress: takePhoto },
+      { text: '拍照或拍视频', onPress: takePhoto },
       { text: '从相册选择', onPress: pickLibrary },
       { text: '取消', style: 'cancel' },
     ]);

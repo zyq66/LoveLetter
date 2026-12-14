@@ -37,7 +37,7 @@ export async function ensurePhotoNotificationPermission(): Promise<boolean> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('photos', {
-      name: '我们的新照片',
+      name: '我们的新瞬间',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 180, 120, 180],
       lightColor: '#ff8fab',
@@ -82,7 +82,7 @@ export async function showIncomingPhotoNotification(data: {
     content: {
       title: data.secretUnlocked
         ? '秘密胶卷到揭晓时间了 ✦'
-        : `${data.partnerName || 'TA'} 放进来一张新照片`,
+        : `${data.partnerName || 'TA'} 放进来一个新瞬间`,
       body: data.secretUnlocked
         ? '去看看你们分别藏进了什么。'
         : (data.rollId ? '它正在等你去共同胶卷里看看。' : '今天又多了一个只属于你们的瞬间。'),

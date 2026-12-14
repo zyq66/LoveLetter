@@ -49,6 +49,14 @@ function displayName(value?: string, fallback = '你'): string {
   return value?.trim() || fallback;
 }
 
+function PlayBadge() {
+  return (
+    <View style={styles.playBadge}>
+      <Text style={styles.playBadgeText}>▶</Text>
+    </View>
+  );
+}
+
 export function TodayScreen() {
   const { userId, coupleId, user, partner, couple } = useAuth();
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -84,7 +92,7 @@ export function TodayScreen() {
 
   function remove(photo: Photo) {
     if (!userId || !coupleId) return;
-    Alert.alert('移出我们的胶卷？', '照片会从 App 中移除，手机里的原图不会受影响。', [
+    Alert.alert('移出我们的胶卷？', '这个瞬间会从 App 中移除，手机里的原文件不会受影响。', [
       { text: '取消', style: 'cancel' },
       {
         text: '移除', style: 'destructive', onPress: async () => {
@@ -131,10 +139,10 @@ export function TodayScreen() {
         <View style={styles.sectionHeader}>
           <View>
             <Text style={styles.sectionTitle}>今天的我们</Text>
-            <Text style={styles.sectionHint}>一人一张，就拼成了同一天</Text>
+            <Text style={styles.sectionHint}>一人一个瞬间，就拼成了同一天</Text>
           </View>
           <TouchableOpacity onPress={chooseSource} disabled={uploading}>
-            <Text style={styles.actionText}>{uploading ? `${progress.completed}/${progress.total}` : '放一张 ＋'}</Text>
+            <Text style={styles.actionText}>{uploading ? `${progress.completed}/${progress.total}` : '放一个 ＋'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -169,6 +177,7 @@ export function TodayScreen() {
             </View>
             <TouchableOpacity activeOpacity={0.88} onPress={() => setPreview(latestPartnerPhoto)}>
               <Image source={{ uri: latestPartnerPhoto.thumbnailUrl }} style={styles.featurePhoto} />
+              {latestPartnerPhoto.mediaType === 'video' && <PlayBadge />}
               <View style={styles.photoOverlay}>
                 <Text style={styles.photoDate}>{new Date(latestPartnerPhoto.shotAt).toLocaleDateString('zh-CN')}</Text>
                 {!!latestPartnerPhoto.caption && <Text style={styles.photoCaption}>{latestPartnerPhoto.caption}</Text>}
@@ -188,11 +197,14 @@ export function TodayScreen() {
               </View>
             </View>
             <TouchableOpacity style={styles.memoryRow} activeOpacity={0.82} onPress={() => setPreview(resurfaced)}>
-              <Image source={{ uri: resurfaced.thumbnailUrl }} style={styles.memoryThumb} />
+              <View>
+                <Image source={{ uri: resurfaced.thumbnailUrl }} style={styles.memoryThumb} />
+                {resurfaced.mediaType === 'video' && <PlayBadge />}
+              </View>
               <View style={styles.memoryCopy}>
                 <Text style={styles.memoryDate}>{new Date(resurfaced.shotAt).toLocaleDateString('zh-CN')}</Text>
                 <Text style={styles.memoryText} numberOfLines={2}>
-                  {resurfaced.caption || '那一天没有写下什么，但照片替我们记住了。'}
+                  {resurfaced.caption || '那一天没有写下什么，但它替我们记住了。'}
                 </Text>
                 <Text style={styles.memoryLink}>打开这段回忆  ›</Text>
               </View>
@@ -203,8 +215,8 @@ export function TodayScreen() {
         {photos.length === 0 && (
           <TouchableOpacity style={styles.firstImport} onPress={chooseSource}>
             <Text style={styles.firstImportEmoji}>🎞️</Text>
-            <Text style={styles.firstImportTitle}>放进第一批共同照片</Text>
-            <Text style={styles.firstImportText}>一次可以选择 20 张，让这里从第一天就有回忆。</Text>
+            <Text style={styles.firstImportTitle}>放进第一批共同瞬间</Text>
+            <Text style={styles.firstImportText}>一次可以选择 20 个，让这里从第一天就有回忆。</Text>
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -228,7 +240,10 @@ function DailySlot({
   return (
     <TouchableOpacity style={styles.dailySlot} activeOpacity={0.8} onPress={onPress}>
       {photo ? (
-        <Image source={{ uri: photo.thumbnailUrl }} style={styles.dailyImage} />
+        <>
+          <Image source={{ uri: photo.thumbnailUrl }} style={styles.dailyImage} />
+          {photo.mediaType === 'video' && <PlayBadge />}
+        </>
       ) : (
         <View style={styles.dailyPlaceholder}>
           <Text style={styles.dailyPlus}>＋</Text>
@@ -293,6 +308,20 @@ const styles = StyleSheet.create({
   photoOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18 },
   photoDate: { color: colors.white, fontSize: 11, fontWeight: '700', textShadowColor: '#000', textShadowRadius: 6 },
   photoCaption: { color: colors.white, fontSize: 15, fontWeight: '600', marginTop: 4, textShadowColor: '#000', textShadowRadius: 8 },
+  playBadge: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.42)',
+  },
+  playBadgeText: { color: colors.white, fontSize: 13, marginLeft: 2 },
   memoryRow: {
     flexDirection: 'row', padding: 12, borderRadius: 22, backgroundColor: colors.bgLight,
     borderWidth: 1, borderColor: colors.whiteBorder,
